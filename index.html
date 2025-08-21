@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>意图识别测试客户端 - 在线版</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .config-panel {
+            background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            border: 2px solid #fdcb6e;
+        }
+        .config-panel h3 {
+            margin-top: 0;
+            color: #2d3436;
+            font-size: 1.3em;
+        }
+        .api-input {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .api-input input {
+            flex: 1;
+            min-width: 300px;
+            padding: 12px 16px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .api-input input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.3);
+        }
+        .api-input button {
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .api-input button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 184, 148, 0.4);
+        }
+        .api-info {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            font-size: 16px;
+        }
+        .api-info strong {
+            color: #fdcb6e;
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            margin-right: 10px;
+            animation: pulse 2s infinite;
+        }
+        .status-online {
+            background: #00b894;
+        }
+        .status-offline {
+            background: #d63031;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            padding: 20px;
+            border: 3px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            margin-bottom: 25px;
+            resize: vertical;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.3);
+        }
+        button {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+        button:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .status {
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 12px;
+            font-weight: bold;
+            display: none;
+            text-align: center;
+            font-size: 16px;
+        }
+        .success {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+        .error {
+            background: linear-gradient(135deg, #e17055 0%, #d63031 100%);
+            color: white;
+        }
+        .loading {
+            background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+            color: white;
+        }
+        pre {
+            background: #2d3436;
+            color: #00b894;
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 2px solid #636e72;
+            font-size: 14px;
+            line-height: 1.6;
+            max-height: 500px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+        }
+        h2 {
+            color: #2c3e50;
+            margin-top: 30px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 15px;
+            font-size: 1.8em;
+        }
+        .quick-examples {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 25px;
+        }
+        .quick-example {
+            padding: 12px 18px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        .quick-example:hover {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border-color: #3498db;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(52, 152, 219, 0.3);
+        }
+        .demo-apis {
+            background: linear-gradient(135deg, #a29bfe 0%, #6c5ce7 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        .demo-apis h3 {
+            margin-top: 0;
+            color: #fdcb6e;
+        }
+        .demo-api {
+            display: inline-block;
+            margin: 5px 10px 5px 0;
+            padding: 8px 12px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .demo-api:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.05);
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #eee;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 意图识别测试客户端</h1>
+        
+        <div class="config-panel">
+            <h3>⚙️ API配置</h3>
+            <div class="api-input">
+                <input type="text" id="apiUrl" placeholder="请输入API地址，例如: https://your-domain.ngrok.io" value="http://localhost:8001">
+                <button onclick="updateApiUrl()">更新地址</button>
+                <button onclick="testConnection()">测试连接</button>
+            </div>
+            <div id="connectionStatus">
+                <span class="status-indicator status-offline"></span>
+                <span>未连接</span>
+            </div>
+        </div>
+        
+        <div class="demo-apis">
+            <h3>🚀 演示API地址</h3>
+            <p>点击下面的地址快速配置（需要先部署API服务）：</p>
+            <div class="demo-api" onclick="setApiUrl('http://localhost:8001')">本地测试 (localhost:8001)</div>
+            <div class="demo-api" onclick="setApiUrl('http://localhost:8000')">本地测试 (localhost:8000)</div>
+            <div class="demo-api" onclick="setApiUrl('https://your-api.ngrok.io')">ngrok示例</div>
+            <div class="demo-api" onclick="setApiUrl('https://your-server.com')">云服务器示例</div>
+        </div>
+        
+        <div class="api-info">
+            <strong>当前API地址:</strong> <span id="currentApiUrl">http://localhost:8001</span><br>
+            <strong>方法:</strong> POST | <strong>格式:</strong> JSON
+        </div>
+        
+        <label for="inputText">输入测试语句:</label>
+        <textarea id="inputText" placeholder="请输入一句话进行意图识别...">请问北京的Java开发岗位还在招吗？需要3年经验。</textarea>
+        
+        <div class="quick-examples">
+            <div class="quick-example" onclick="setExample('北京的测试工程师岗位还在招吗?')">测试工程师岗位</div>
+            <div class="quick-example" onclick="setExample('薪资是多少？')">薪资查询</div>
+            <div class="quick-example" onclick="setExample('我适合这个岗位吗？')">岗位匹配</div>
+            <div class="quick-example" onclick="setExample('有什么福利待遇？')">福利待遇</div>
+            <div class="quick-example" onclick="setExample('工作地点在哪里？')">工作地点</div>
+            <div class="quick-example" onclick="setExample('需要什么技能？')">技能要求</div>
+        </div>
+        
+        <button id="submitBtn" onclick="recognize()">🚀 识别意图</button>
+        
+        <div id="status" class="status"></div>
+        
+        <h2>📊 识别结果:</h2>
+        <pre id="result">等待测试...</pre>
+        
+        <div class="footer">
+            <p>💡 提示：将此页面部署到GitHub Pages、Netlify或Vercel等平台，即可获得公网访问链接</p>
+            <p>🔗 分享链接给其他人，他们就可以直接测试您的意图识别API了！</p>
+        </div>
+    </div>
+
+    <script>
+        let currentApiUrl = 'http://localhost:8001';
+        
+        function setApiUrl(url) {
+            document.getElementById('apiUrl').value = url;
+            updateApiUrl();
+        }
+        
+        function updateApiUrl() {
+            const input = document.getElementById('apiUrl');
+            const newUrl = input.value.trim();
+            if (newUrl) {
+                currentApiUrl = newUrl;
+                document.getElementById('currentApiUrl').textContent = newUrl;
+                showStatus(`✅ API地址已更新为: ${newUrl}`, 'success');
+                testConnection();
+            }
+        }
+        
+        function setExample(text) {
+            document.getElementById('inputText').value = text;
+        }
+        
+        async function testConnection() {
+            const statusEl = document.getElementById('connectionStatus');
+            const indicator = statusEl.querySelector('.status-indicator');
+            const text = statusEl.querySelector('span:last-child');
+            
+            try {
+                const response = await fetch(`${currentApiUrl}/health`, {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    indicator.className = 'status-indicator status-online';
+                    text.textContent = '连接正常';
+                } else {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+            } catch (error) {
+                indicator.className = 'status-indicator status-offline';
+                text.textContent = '连接失败';
+            }
+        }
+        
+        async function recognize() {
+            const text = document.getElementById("inputText").value.trim();
+            const statusEl = document.getElementById("status");
+            const resultEl = document.getElementById("result");
+            const submitBtn = document.getElementById("submitBtn");
+            
+            if (!text) {
+                showStatus("请输入内容！", "error");
+                return;
+            }
+            
+            // 禁用按钮，显示加载状态
+            submitBtn.disabled = true;
+            submitBtn.textContent = "⏳ 识别中...";
+            showStatus("正在发送请求...", "loading");
+            
+            try {
+                const response = await fetch(`${currentApiUrl}/api/v1/intent_recognize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        lang: "zh",
+                        session_id: "web-test-" + Date.now()
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                showStatus("✅ 识别成功！", "success");
+                
+                // 格式化结果显示
+                resultEl.textContent = JSON.stringify(data, null, 2);
+                
+            } catch (error) {
+                let errorMessage = "❌ 请求失败: " + error.message;
+                
+                // 特殊错误处理
+                if (error.message.includes("Failed to fetch")) {
+                    errorMessage = `❌ 无法连接到API服务器，请检查地址: ${currentApiUrl}`;
+                } else if (error.message.includes("405")) {
+                    errorMessage = "❌ 请求方法不允许，请检查API端点配置";
+                } else if (error.message.includes("CORS")) {
+                    errorMessage = "❌ CORS错误，请检查服务器CORS配置";
+                }
+                
+                showStatus(errorMessage, "error");
+                resultEl.textContent = `错误详情:\n${error.stack || error.message}`;
+            } finally {
+                // 恢复按钮状态
+                submitBtn.disabled = false;
+                submitBtn.textContent = "🚀 识别意图";
+            }
+        }
+        
+        function showStatus(message, type = 'loading') {
+            const statusEl = document.getElementById("status");
+            statusEl.textContent = message;
+            statusEl.className = `status ${type}`;
+            statusEl.style.display = 'block';
+        }
+        
+        // 页面加载完成后自动测试连接
+        window.addEventListener("load", function() {
+            console.log("在线测试客户端已加载");
+            testConnection();
+        });
+    </script>
+</body>
+</html> 
